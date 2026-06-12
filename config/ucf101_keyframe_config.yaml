@@ -1,0 +1,90 @@
+# =====================================================================
+# Shared configuration for the motion-aware keyframe / feature pipelines.
+# Every key is optional: scripts fall back to the defaults shown here.
+# Adjust `dataset.root` / `dataset.split_dir` / `batch.output_root`
+# to your local environment before running.
+# =====================================================================
+
+dataset:
+  # Directory that contains one sub-directory per action class
+  # (e.g. <root>/Hammering/v_Hammering_g01_c01.avi)
+  root: data/UCF101_videos
+  # Directory that contains the official UCF-101 split files
+  # (trainlist01.txt ... testlist03.txt). Download from:
+  # https://www.crcv.ucf.edu/data/UCF101.php
+  split_dir: data/ucfTrainTestlist
+  # Optional class filter used by batch_extract / prepare_feature_cache.
+  # Leave empty (or remove) to process all 101 classes.
+  classes:
+    - Hammering
+    - CuttingInKitchen
+    - Mixing
+    - MoppingFloor
+
+video:
+  target_height: 240
+  target_width: 360
+  # Consecutive frames whose mean absolute difference is below this
+  # threshold are treated as duplicates and dropped.
+  duplicate_frame_threshold: 2.0
+
+template:
+  height: 100
+  width: 180
+  # Candidate template regions as [y, x] offsets.
+  candidate_regions:
+    - [20, 20]
+    - [20, 100]
+    - [20, 180]
+
+ssim:
+  k1: 0.01
+  k2: 0.03
+  data_range: 255.0
+  use_gaussian_weights: true
+  use_sample_covariance: false
+  ssim_low: 0.65
+  ssim_high_primary: 0.90
+  ssim_high_aux: 0.95
+
+# Motion-aware keyframe extraction (OFTemplate), see
+# extract_keyframes_oftemplate.py
+oftemplate:
+  ema_alpha: 0.7
+  grid_g: 8
+  topk_roi_min: 2
+  topk_roi_max: 3
+  direction_bins: 8
+  sim_threshold_primary: 0.70
+  sim_threshold_aux: 0.85
+  # "farneback" (CPU, default) or "raft_torch" (torchvision RAFT-small)
+  flow_backend: farneback
+  raft_device: cuda
+  use_opencv_cuda: false
+  segmented_oftemplate: true
+  # null -> automatic; integer -> fixed number of temporal segments
+  segment_num: null
+
+keyframe_selection:
+  default_N_kf: 20
+
+feature:
+  # "vgg" (VGG16 conv features) or "dinov2"
+  backbone: vgg
+  # ---- DINOv2 options ----
+  dinov2_model: vits14            # vits14 / vitb14 / vitl14 or a full timm name
+  dinov2_img_size: 518
+  dinov2_batch_size: 32
+  dinov2_device: auto             # auto / cuda / cuda:0 / cpu
+  # Path to local DINOv2 weights (.pth / .safetensors). When set, no
+  # network access is required. Relative paths are resolved against the
+  # project root and this config directory.
+  dinov2_local_weights: null
+  # ---- VGG options ----
+  vgg_device: auto
+
+batch:
+  output_root: output/ucf101_keyframes
+  checkpoint_file: output/extract_checkpoint.json
+  extract_log_file: output/extract_log.txt
+  experiment_log_dir: output/experiment_logs

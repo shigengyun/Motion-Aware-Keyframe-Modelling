@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Experiment outputs
+output/
+feature_cache_*/
+*.npy
+*.pth
+*.safetensors
+*checkpoint*.json
+
+# Data (download separately)
+data/
+*.avi
+*.mp4
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
